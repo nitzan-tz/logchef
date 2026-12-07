@@ -40,15 +40,15 @@ Create a collection with **New** in the Library rail, then **Invite** teammates 
 
 Shared collections have three roles:
 
-| Role | Read &amp; run | Pin and unpin | Edit managed queries | Manage members and teams | Delete collection |
+| Role | Read &amp; run | Add and remove queries | Edit managed queries | Manage members and teams | Delete collection |
 |------|:----------:|:-------------:|:--------------------:|:------------------------:|:-----------------:|
-| **Member** | ✓ | ✓ | — | — | — |
+| **Member** | ✓ | — | — | — | — |
 | **Editor** | ✓ | ✓ | ✓ | — | — |
 | **Owner**  | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 Running, pinning, and editing always also require **source access**: a role in a collection
 never grants access to the underlying logs. A query you can't run shows with a lock icon.
-Removing a pin from a collection needs no source access, so participants can unpin a
+Removing a pin from a collection needs no source access, so owners and editors can unpin a
 locked query.
 
 ## Pins and managed links
@@ -56,12 +56,13 @@ locked query.
 A query sits in a collection through a link, and a link has one of two kinds.
 
 - A **pin** is a bookmark. It lists the query for the collection's participants and grants
-  nothing. Any participant with source access can pin a query, and any participant can
-  unpin it.
+  nothing. Owners and editors with source access can pin a query, and owners and editors
+  can unpin it.
 - A **managed** link hands the query over to the collection. The collection's owners and
   editors can edit the query. Only the query's **creator** or a **global admin** can create
-  a managed link, turn a pin into one, turn one back into a pin, or remove it. The creator
-  must take part in the collection; an admin needs no part in it to change a link's kind.
+  a managed link, turn a pin into one, or turn one back into a pin. The creator must take
+  part in the collection, as an owner or editor to create the link; an admin needs no part
+  in it to change a link's kind.
 
 When you save a query into a shared collection, or add one you created, the dialog shows
 **Collection editors can edit**, on by default. Leave it on for a managed link; switch it
@@ -71,9 +72,9 @@ admin can switch it from the row menu. Moving a query to another collection keep
 link's kind, except into a personal collection, where it becomes a pin.
 
 A managed link hands the list of editors to the collection's owners: they can appoint more
-editors later without asking the creator. Removing the link ends that delegation for
-everyone, which is why it needs the same authority that created it. An owner who wants a
-managed query gone asks its creator or an admin, or deletes the collection.
+editors later without asking the creator. Owners and editors can remove a managed query
+from the collection like any other; that ends the delegation and leaves the query itself
+with its creator. The creator or an admin can also end it from any role.
 
 ## Share with a team
 
@@ -136,13 +137,15 @@ Add your query to a shared collection with **Collection editors can edit** on, a
 teammate to that collection as an **Editor**. They can now open it, change it, and re-save
 without needing global-admin rights.
 
-**Find links that lost delegation after an upgrade**
+**Review pins after the v2.7 upgrade**
 
-The upgrade that introduced link kinds kept delegation only on links that the query's
-creator or a global admin added into a shared collection. Every other link became a pin,
-and an editor who relied on one lost edit on that query. Global admins see those pins in
-the Library under **All queries** → **Links that lost delegation**, with the owners and
-editors who get edit back, and can convert each one with a click.
+The v2.7 upgrade, which introduced link kinds, kept delegation only on links that the
+query's creator or a global admin added into a shared collection. Every other link became
+a pin, and an editor who relied on one lost edit on that query. Global admins see every pin
+in a shared collection in the Library under **All queries** → **Pins in shared
+collections**, with the owners and editors who could edit it, and can switch each one to a
+managed link with **Let collection editors edit**. Pins added after the upgrade show in
+the same list; the **Added** date tells them apart.
 
 ## Next steps
 

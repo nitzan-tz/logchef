@@ -1,4 +1,4 @@
-import type { Collection, CollectionLinkKind } from "@/api/collections";
+import type { Collection, CollectionLinkKind, CollectionRole } from "@/api/collections";
 
 export interface LinkCaller {
   id?: number | string | null;
@@ -13,13 +13,21 @@ type PersonalFlag = Pick<Collection, "is_personal">;
 
 /**
  * Owner authority over a saved query: its creator or a global admin. Only
- * they create, convert or remove a managed link. The server enforces the
+ * they create or convert a managed link. The server enforces the
  * same rule; this only decides what the UI offers.
  */
 export function canManageLink(query: LinkedQuery, user: LinkCaller | null | undefined): boolean {
   if (!user) return false;
   if (user.role === "admin") return true;
   return query.created_by != null && user.id != null && String(query.created_by) === String(user.id);
+}
+
+/**
+ * Whether the caller may delete a saved query. Deleting removes it from every
+ * collection, so it needs the same owner authority as a managed link.
+ */
+export function canDeleteSavedQuery(query: LinkedQuery, user: LinkCaller | null | undefined): boolean {
+  return canManageLink(query, user);
 }
 
 /** Whether the add flow shows the "Collection editors can edit" toggle. */
@@ -48,14 +56,23 @@ export function linkKindForMove(sourceKind: CollectionLinkKind, target: Personal
 }
 
 /**
- * Whether the caller may remove a link: any participant removes a pin, a
- * managed link needs owner authority over the query.
+ * Whether the caller curates the collection's list: adds queries and removes
+ * pins. Owners and editors do; members read and run.
+ */
+export function curatesCollection(role: CollectionRole | null | undefined): boolean {
+  return role === "owner" || role === "editor";
+}
+
+/**
+ * Whether the caller may remove a link: an owner or editor removes either
+ * kind, and the query's creator or a global admin ends a managed link from any
+ * role in the collection.
  */
 export function canRemoveLink(
   item: { kind: CollectionLinkKind; query: LinkedQuery },
   user: LinkCaller | null | undefined,
-  participates: boolean,
+  role: CollectionRole | null | undefined,
 ): boolean {
-  if (!participates) return false;
-  return item.kind === "pin" || canManageLink(item.query, user);
+  if (!role) return false;
+  return curatesCollection(role) || (item.kind === "managed" && canManageLink(item.query, user));
 }

@@ -11,7 +11,7 @@ import type { SavedQuery } from "@/api/savedQueries";
 // the link writes the pane sends.
 const mockUser = ref<User | null>(null);
 const server = {
-  callerRole: "member" as Collection["caller_role"],
+  callerRole: "editor" as Collection["caller_role"],
   personal: false,
   items: [] as CollectionItem[],
   addRequests: [] as { collection: number; saved_query_id: number; kind?: CollectionLinkKind }[],
@@ -174,7 +174,7 @@ async function toggleEditorsCanEdit() {
 
 beforeEach(() => {
   mockUser.value = user("member");
-  server.callerRole = "member";
+  server.callerRole = "editor";
   server.personal = false;
   server.items = [item(mine, "pin"), item(theirs, "managed")];
   server.addRequests = [];
@@ -210,7 +210,20 @@ describe("CollectionDetailPane link kinds", () => {
     expect(await openRowMenu(root, "My query")).toEqual(["Schedule report", "Move", "Let collection editors edit", "Remove"]);
   });
 
-  it("offers only a report on someone else's managed link", async () => {
+  it("offers a member no add, move or unpin, and keeps the creator's conversion", async () => {
+    server.callerRole = "member";
+    const root = await render();
+    expect([...root.querySelectorAll("button")].some((b) => b.textContent?.trim() === "Add query")).toBe(false);
+    expect(await openRowMenu(root, "My query")).toEqual(["Schedule report", "Let collection editors edit"]);
+  });
+
+  it("lets an editor move and remove someone else's managed link but not convert it", async () => {
+    const root = await render();
+    expect(await openRowMenu(root, "Their query")).toEqual(["Schedule report", "Move", "Remove"]);
+  });
+
+  it("offers a member only a report on someone else's managed link", async () => {
+    server.callerRole = "member";
     const root = await render();
     expect(await openRowMenu(root, "Their query")).toEqual(["Schedule report"]);
   });
